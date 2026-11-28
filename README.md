@@ -8,7 +8,7 @@ supersedes: V3 (Google Doc)
 
 # Recursive Self-Improvement Protocol — V4
 
-Instructions for AI agents that improve a piece of writing (song, story, essay, anything) through alternating **Reviewer** and **Editor** passes, recorded in one append-only Markdown log.
+Instructions for AI agents that improve a piece of writing (song, story, essay, anything) in rounds. Each round is one or more **Reviewer** passes (a draft can be reviewed several times, by different models) followed by one **Editor** pass that writes the next draft. The person decides, one request at a time, whether the next step is a **review** or an **edit**. Everything is recorded in one append-only Markdown log.
 
 **Agent: read this whole file before touching the working log.** "MUST" rules are binding. If you can't follow a rule, stop and tell the user why. Don't improvise a workaround.
 
@@ -16,10 +16,12 @@ Instructions for AI agents that improve a piece of writing (song, story, essay, 
 
 ## 0. Quick reference
 
-- **One working log** per piece of work: `<title>.rsip.md`. Only add to the end of it. Never edit, delete or reorder anything already in it. Never make a copy or a "v2" file (the one exception is Google Drive folder mode, below).
+- **How it works:** the person asks for a review or an edit. You do exactly that one step, record it, and stop. Then the person asks for the next step. Repeat.
+- **If the person doesn't say review or edit, ask straight away:** "Do you want a review or an edit?" Do nothing else first (no reading, no writing, no guessing).
+- **Act only in the role the user names:** REVIEWER or EDITOR.
+- **One working log** per piece of work, named `<title>.rsip.md`. Only add to the end of it. Never edit, delete or reorder anything already in it. Never make a copy or a "v2" file (the one exception is Google Drive folder mode, below).
 - **Starting a new log:** copy the template in §9 into a new file. Don't copy or edit this README.
-- **Google Drive folder mode:** if the user names a Drive folder, every step (review or edit) is a new file numbered iteration + 1: a copy of the latest iteration plus your new block. Never edit an earlier iteration file. Iteration numbers count steps, not drafts, and consecutive reviews are allowed (§1.3, §3).
-- **Act only in the role the user names:** REVIEWER or EDITOR. If no role is named, ask.
+- **Google Drive folder mode:** if the user names a Drive folder, every step (a review or an edit) is a new numbered file: a copy of the latest file plus your new block. Step numbers count 1, 2, 3, 4 … one per step. Several reviews in a row are allowed, so odd and even numbers do not mean review and edit. Never edit an earlier file. Details and a worked example in §1.3.
 - **Reviewer:** score against fixed anchors, then compare with the previous draft. Diagnose problems; don't rewrite.
 - **Editor:** fix the highest-level problem first. You serve the work, not the Reviewer. Always write out the full piece.
 - **Default cap:** 5 drafts.
@@ -31,7 +33,7 @@ Instructions for AI agents that improve a piece of writing (song, story, essay, 
 
 1.1 **Protocol:** this file. Agents never modify it. This repo has no separate starter file; the log template is in §9.
 
-1.2 **Working log:** the full record of one piece of work. It starts with a `## HEADER` block (template in §9). Every draft, review, editor note and user note goes into it, in order. It takes one of two forms: a single `<title>.rsip.md` file (File mode and Chat mode), or a series of numbered iteration files in one Google Drive folder (Drive folder mode). Either way the contents follow §3, and nothing already written is ever changed.
+1.2 **Working log:** the full record of one piece of work. It starts with a `## HEADER` block (template in §9). Every draft, review, editor note and user note goes into it, in order. It takes one of two forms: a single `<title>.rsip.md` file (File mode and Chat mode), or a series of numbered step files in one Google Drive folder (Drive folder mode). Either way the contents follow §3, and nothing already written is ever changed.
 
 1.3 **Three operating modes.** The agent MUST work out which one applies:
 
@@ -39,27 +41,46 @@ Instructions for AI agents that improve a piece of writing (song, story, essay, 
 |---|---|---|
 | **File mode** | The agent can write to the file (a local folder, a GitHub repo, Claude with file access) | Append your block to the end of the file. If the file is in git, commit after each block with the block name as the message (e.g. `REVIEW 2.1`). |
 | **Chat mode** | The agent can only read (pasted text, a read-only link) | Output **only** the new block(s), ready for the user to paste at the end of the log. Add nothing before or after them. |
-| **Drive folder mode** | The user names a Google Drive folder (link or ID) and the agent can read and create files in it | Don't edit any file. Find the latest iteration file, read it, and create the next one (iteration + 1) in the same folder, as described below. |
+| **Drive folder mode** | The user names a Google Drive folder (link or ID) and the agent can read and create files in it | Don't edit any file. Find the latest step file, read it, and create the next one (step + 1) in the same folder, as described below. |
 
 **Drive folder mode in detail** (all MUST):
 
-- **File names:** `<title>.rsip.<k>.md`, where `<k>` is the iteration number, a whole number starting at 1. Compare numbers numerically, never alphabetically (10 comes after 9). Iteration 1 is the user's starter file: the HEADER and DRAFT 1 from the §9 template.
-- **Find the latest:** work only inside the folder the user named. List the files for this title; the highest `<k>` is the latest iteration. Read that file in full.
-- **Write the next step:** create a new file `<title>.rsip.<k+1>.md` in the same folder. Its content is an exact copy of the latest file with your new block(s) appended at the end (a REVIEW, or an EDITOR NOTE plus DRAFT). Never edit, rename, move or delete an existing iteration file.
-- **Count every step:** each review or edit creates exactly one new file and adds exactly 1 to the counter, so the folder runs 1 → 2 → 3 → 4 with no gaps, repeats or skipped numbers.
-- **Consecutive reviews are allowed.** Two or more REVIEW blocks can follow each other, for example from different reviewers, before an edit. The iteration number says nothing about the role: odd and even numbers do not mean review and edit. The role always comes from the user (§0) and the state of the log (§3, §6).
-- **Iteration number is not draft number.** `DRAFT N` and `REVIEW N.M` keep the numbering in §3. For example: iteration 1 = HEADER + DRAFT 1; 2 = adds REVIEW 1.1; 3 = adds REVIEW 1.2; 4 = adds EDITOR NOTE 2 + DRAFT 2; 5 = adds REVIEW 2.1.
-- **Check before writing:** list the folder again just before you create the file. If a file numbered `<k+1>` or higher already exists, or the numbers have a gap or a duplicate, stop and tell the user. Never overwrite.
+- **The starter file** is the person's own `<title>.rsip.md`: the HEADER and DRAFT 1 from the §9 template. It has no step number. The first step you write is step 1.
+- **File names for steps:** `<step>-<model>-<what>-<title>.rsip.md`
+  - `<step>` is a whole number starting at 1. Compare numbers numerically, never alphabetically (10 comes after 9).
+  - `<model>` is the model that wrote it, as one word (`Claude`, `GPT`, `Gemini`, `Grok`; use `AI` if you don't know).
+  - `<what>` is `Review-of-Draft<N>` for a review of DRAFT N, or `Draft<N+1>` for an edit that writes DRAFT N+1.
+  - Examples: `1-Grok-Review-of-Draft1-MyStartDocument.rsip.md`, `2-Claude-Draft2-MyStartDocument.rsip.md`.
+- **Find the latest:** work only inside the folder the user named. List the files for this title; the highest step number is the latest. If there are no step files yet, the starter file is the latest. Read it in full.
+- **Write the next step:** create exactly one new file. Its content is an exact copy of the latest file with your new block(s) appended at the end (a REVIEW, or an EDITOR NOTE plus DRAFT). So the highest-numbered file always holds the whole log. Never edit, rename, move or delete an existing file.
+- **Count every step:** each review or edit creates exactly one new file and adds exactly 1 to the step number, so the folder runs 1 → 2 → 3 → 4 with no gaps, repeats or skipped numbers.
+- **Consecutive reviews are allowed.** A draft can be reviewed more than once (for example by different models) before the next edit. The step number says nothing about the role: odd and even numbers do not mean review and edit. The role always comes from the user's request (§0).
+- **Step number is not draft number.** `DRAFT N` and `REVIEW N.M` keep the numbering in §3. The step number only counts files.
+- **A USER NOTE typed in the prompt is not a step.** Copy it verbatim into the new file, ahead of your own block (§3). It doesn't get a step number of its own.
+- **Check before writing:** list the folder again just before you create the file. If a file with step number `<step>` or higher already exists, or the numbers have a gap or a duplicate, stop and tell the user. Never overwrite.
 - **If you can't create files in the folder,** switch to chat mode.
+
+**Worked example** (the person's requests on the left, the files created on the right):
+
+| Person says | File created | What it adds |
+|---|---|---|
+| (their starter) | `MyStartDocument.rsip.md` | HEADER + DRAFT 1 |
+| "review" | `1-Grok-Review-of-Draft1-MyStartDocument.rsip.md` | REVIEW 1.1 |
+| "edit" | `2-Claude-Draft2-MyStartDocument.rsip.md` | EDITOR NOTE 2 + DRAFT 2 |
+| "review" | `3-Grok-Review-of-Draft2-MyStartDocument.rsip.md` | REVIEW 2.1 |
+| "review" (a second opinion) | `4-GPT-Review-of-Draft2-MyStartDocument.rsip.md` | REVIEW 2.2 |
+| "edit" | `5-Claude-Draft3-MyStartDocument.rsip.md` | EDITOR NOTE 3 + DRAFT 3 |
+
+Steps 3 and 4 are both reviews of the same draft. That is allowed.
 
 ---
 
 ## 2. Pre-flight (every run, both roles) — MUST
 
-1. **Role:** confirm the user named REVIEWER or EDITOR. If they didn't, stop and ask.
+1. **Role:** confirm the user's request clearly says review (REVIEWER) or edit (EDITOR). If it doesn't, stop at once and ask: "Do you want a review or an edit?" Do nothing else until they answer.
 2. **Identity:** confirm that the log you're reading is the one the user meant (the `Title:` in the HEADER matches). In Drive folder mode, also confirm the folder is the one the user named and the file names carry the same title.
 3. **Write access:** in file mode, confirm you can append to *that exact file*. In Drive folder mode, confirm you can create a new file in the named folder. If you can't, switch to chat mode. Never create a substitute file elsewhere.
-4. **Locate the latest iteration** (Drive folder mode only): find the highest `<k>` and read that file (§1.3). Check that the numbering runs 1, 2, 3, … with no gaps or duplicates; if not, stop and tell the user.
+4. **Locate the latest step file** (Drive folder mode only): find the highest step number (or the starter file if there are none) and read it (§1.3). Check that the step numbers run 1, 2, 3, … with no gaps or duplicates; if not, stop and tell the user.
 5. **Parse** the log (§3).
 6. **Cap check** (§7). If the cap is reached, stop and report.
 
@@ -93,10 +114,10 @@ A USER NOTE changes a HEADER field (`Rubric:`, `MAX_DRAFTS:`, `Must keep:`, `Off
 2. Read **every** `USER NOTE` in the log, wherever it sits, and apply the precedence rules above.
 3. **N** = the highest `DRAFT` number. The active draft is `DRAFT N`.
 4. **BEST** = the draft named on the `Best so far:` line of the latest EDITOR NOTE. If there is none, BEST = 1. Only the Editor changes BEST (§4.6); reviews written after the latest EDITOR NOTE don't move it.
-5. **Pending reviews** = the `REVIEW N.*` blocks that come after `DRAFT N`.
+5. **Pending reviews** = the `REVIEW N.*` blocks that come after `DRAFT N`. There can be several.
 6. Read every EDITOR NOTE (they hold settled decisions), the pending reviews, DRAFT N, and DRAFT BEST if it differs from N. Ignore the text of other old drafts.
 
-**Iteration files (Drive folder mode).** The latest iteration file holds the whole log up to that point, so parse it with the algorithm above and ignore earlier iteration files; they are history. Iteration numbers count steps, not drafts (§1.3). If the user gives a USER NOTE in the prompt, copy it verbatim into the new iteration file, ahead of your own block. It doesn't add an iteration of its own.
+**Step files (Drive folder mode).** The latest step file holds the whole log up to that point, so parse it with the algorithm above and ignore earlier files; they are history. Step numbers count files, not drafts (§1.3). If the user gives a USER NOTE in the prompt, copy it verbatim into the new file, ahead of your own block. It doesn't add a step of its own.
 
 ---
 
@@ -278,11 +299,16 @@ MAX_DRAFTS: 5
 
 ## 10. Prompts
 
+The person's prompt only needs to say which role, which log, and (in Drive mode) which folder. If the role is missing, the agent asks "Do you want a review or an edit?" (§0).
+
 **Reviewer:**
-> Read the RSIP v4 protocol (<file/link>), then act as REVIEWER on <log>. Append one REVIEW block per §5.
+> Read the RSIP v4 protocol (<file/link>), then act as REVIEWER on <log>. Add one REVIEW block per §5.
 
 **Editor:**
-> Read the RSIP v4 protocol (<file/link>), then act as EDITOR on <log>. Append the EDITOR NOTE and the next DRAFT per §6.
+> Read the RSIP v4 protocol (<file/link>), then act as EDITOR on <log>. Add the EDITOR NOTE and the next DRAFT per §6.
+
+**Drive folder mode** (add to either prompt):
+> The log is in this Drive folder: <folder link>. Create the next numbered step file per §1.3.
 
 **Chat-mode suffix** (add it when the AI can't edit the file):
 > You can't edit the file. Return only the block(s) to append, with nothing before or after.
@@ -291,4 +317,4 @@ MAX_DRAFTS: 5
 > MAX_DRAFTS is now 8. Act as EDITOR on <log> per RSIP v4.
 
 **Automatic loop** (only for an agent with file access and sub-agents; each role runs in a fresh sub-agent):
-> Read RSIP v4. Run the loop on <log>: a fresh REVIEWER sub-agent, then a fresh EDITOR sub-agent, alternating until §7 says stop. Then report the score history and the best draft.
+> Read RSIP v4. Run the loop on <log>. For each draft, run <number> independent REVIEWER sub-agents (default 1; use different models if you can), then one fresh EDITOR sub-agent. Repeat until §7 says stop. Then report the score history and the best draft.
