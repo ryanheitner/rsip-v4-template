@@ -2,7 +2,7 @@
 protocol: Recursive Self-Improvement Protocol (RSIP)
 version: 4.0
 date: 2026-11-28
-format: Markdown, UTF-8 plain text
+format: Markdown, UTF-8 plain text (this protocol file). Working logs can be Google Docs, .md or .txt
 supersedes: V3 (Google Doc)
 ---
 
@@ -19,10 +19,10 @@ Instructions for AI agents that improve a piece of writing (song, story, essay, 
 - **How it works:** the person asks for a review or an edit. You do exactly that one step, record it, and stop. Then the person asks for the next step. Repeat.
 - **If the person doesn't say review or edit, ask straight away:** "Do you want a review or an edit?" Do nothing else first (no reading, no writing, no guessing).
 - **Act only in the role the user names:** REVIEWER or EDITOR.
-- **One working log** per piece of work, named `<title>.rsip.md`. Only add to the end of it. Never edit, delete or reorder anything already in it. Never make a copy or a "v2" file (the one exception is Google Drive folder mode, below).
+- **One working log** per piece of work, named `<title>`. It can be a Google Doc, or a plain file such as `<title>.rsip.md`. Only add to the end of it. Never edit, delete or reorder anything already in it. Never make a copy or a "v2" file (the one exception is Google Drive folder mode, below).
 - **Starting a new log:** copy the template in §9 into a new file. Don't copy or edit this README.
 - **Google Drive folder mode:** if the user names a Drive folder, every step (a review or an edit) is a new numbered file: a copy of the latest file plus your new block. Step numbers count 1, 2, 3, 4 … one per step. Several reviews in a row are allowed, so odd and even numbers do not mean review and edit. Never edit an earlier file. Details and a worked example in §1.3.
-- **Drive mode needs real write access:** you must be able to list the named folder and create a new numbered file inside it. Reading a file, or creating a Google Doc somewhere else, is not enough. If you can't, switch to Chat mode (one sentence saying why, then only the new block(s)). Never create a substitute file in another location (§1.3, §2).
+- **Drive mode needs real write access:** you must be able to list the named folder and create a new numbered file inside it. Reading a file, or creating a Google Doc somewhere other than the named folder, is not enough. A Google Doc created inside the named folder is fine. If you can't, switch to Chat mode (one sentence saying why, then only the new block(s)). Never create a substitute file in another location (§1.3, §2).
 - **Reviewer:** score against fixed anchors, then compare with the previous draft. Diagnose problems; don't rewrite.
 - **Editor:** fix the highest-level problem first. You serve the work, not the Reviewer. Always write out the full piece.
 - **Default cap:** 5 drafts.
@@ -34,7 +34,7 @@ Instructions for AI agents that improve a piece of writing (song, story, essay, 
 
 1.1 **Protocol:** this file. Agents never modify it. This repo has no separate starter file; the log template is in §9.
 
-1.2 **Working log:** the full record of one piece of work. It starts with a `## HEADER` block (template in §9). Every draft, review, editor note and user note goes into it, in order. It takes one of two forms: a single `<title>.rsip.md` file (File mode and Chat mode), or a series of numbered step files in one Google Drive folder (Drive folder mode). Either way the contents follow §3, and nothing already written is ever changed.
+1.2 **Working log:** the full record of one piece of work. It starts with a `## HEADER` block (template in §9). Every draft, review, editor note and user note goes into it, in order. It takes one of two forms: a single log file named `<title>` (a Google Doc, or a plain file such as `<title>.rsip.md`) (File mode and Chat mode), or a series of numbered step files in one Google Drive folder (Drive folder mode). Either way the contents follow §3, and nothing already written is ever changed.
 
 1.3 **Three operating modes.** The agent MUST work out which one applies:
 
@@ -46,12 +46,13 @@ Instructions for AI agents that improve a piece of writing (song, story, essay, 
 
 **Drive folder mode in detail** (all MUST):
 
-- **The starter file** is the person's own `<title>.rsip.md`: the HEADER and DRAFT 1 from the §9 template. It has no step number. The first step you write is step 1.
-- **File names for steps:** `<step>-<model>-<what>-<title>.rsip.md`
+- **The starter file** is the person's own file named `<title>` (a Google Doc, or `<title>.rsip.md`): the HEADER and DRAFT 1 from the §9 template. It has no step number. The first step you write is step 1.
+- **File type:** every step file is the same type as the starter file. A Google Doc stays a Google Doc; a `.md` stays a `.md`. A Google Doc is fine and often easier for the person to edit. In a Google Doc, type the `## ` markers as plain text (don't apply Heading styles); tables and code blocks may be plain text lines. To make a step file from a Google Doc, copy the latest file into the named folder under the new name, then add your block at the end (or create a new Doc holding the full log).
+- **File names for steps:** `<step>-<model>-<what>-<title>`, with `.rsip.md` on the end only if the starter file has it.
   - `<step>` is a whole number starting at 1. Compare numbers numerically, never alphabetically (10 comes after 9).
   - `<model>` is the model that wrote it, as one word (`Claude`, `GPT`, `Gemini`, `Grok`; use `AI` if you don't know).
   - `<what>` is `Review-of-Draft<N>` for a review of DRAFT N, or `Draft<N+1>` for an edit that writes DRAFT N+1.
-  - Examples: `1-Grok-Review-of-Draft1-MyStartDocument.rsip.md`, `2-Claude-Draft2-MyStartDocument.rsip.md`.
+  - Examples: `1-Grok-Review-of-Draft1-MyStartDocument`, `2-Claude-Draft2-MyStartDocument`.
 - **Find the latest:** work only inside the folder the user named. List the files for this title; the highest step number is the latest. If there are no step files yet, the starter file is the latest. Read it in full.
 - **Write the next step:** create exactly one new file. Its content is an exact copy of the latest file with your new block(s) appended at the end (a REVIEW, or an EDITOR NOTE plus DRAFT). So the highest-numbered file always holds the whole log. Never edit, rename, move or delete an existing file.
 - **Count every step:** each review or edit creates exactly one new file and adds exactly 1 to the step number, so the folder runs 1 → 2 → 3 → 4 with no gaps, repeats or skipped numbers.
@@ -59,7 +60,7 @@ Instructions for AI agents that improve a piece of writing (song, story, essay, 
 - **Step number is not draft number.** `DRAFT N` and `REVIEW N.M` keep the numbering in §3. The step number only counts files.
 - **A USER NOTE typed in the prompt is not a step.** Copy it verbatim into the new file, ahead of your own block (§3). It doesn't get a step number of its own.
 - **Check before writing:** list the folder again just before you create the file. If a file with step number `<step>` or higher already exists, or the numbers have a gap or a duplicate, stop and tell the user. Never overwrite.
-- **Write-access limits:** Drive folder mode requires two abilities: listing the named folder, and creating a new numbered file inside it. Being able to read a file, or to create a standalone Google Doc somewhere else, does not count. If either ability is missing, you are not in Drive folder mode.
+- **Write-access limits:** Drive folder mode requires two abilities: listing the named folder, and creating a new numbered file inside it. Being able to read a file, or to create a Google Doc somewhere other than the named folder, does not count. A Google Doc created inside the named folder does count. If either ability is missing, you are not in Drive folder mode.
 - **Fallback to Chat mode:** if you can't create a new numbered file in the named folder, switch to Chat mode. Say in one sentence why you can't write to the folder (for example "I can read this folder but not create files in it"), then output only the new block(s) with nothing else before or after them.
 - **Never** edit or overwrite an earlier step file, and never create a substitute file in another folder, a new Google Doc, or anywhere else.
 
@@ -67,12 +68,14 @@ Instructions for AI agents that improve a piece of writing (song, story, essay, 
 
 | Person says | File created | What it adds |
 |---|---|---|
-| (their starter) | `MyStartDocument.rsip.md` | HEADER + DRAFT 1 |
-| "review" | `1-Grok-Review-of-Draft1-MyStartDocument.rsip.md` | REVIEW 1.1 |
-| "edit" | `2-Claude-Draft2-MyStartDocument.rsip.md` | EDITOR NOTE 2 + DRAFT 2 |
-| "review" | `3-Grok-Review-of-Draft2-MyStartDocument.rsip.md` | REVIEW 2.1 |
-| "review" (a second opinion) | `4-GPT-Review-of-Draft2-MyStartDocument.rsip.md` | REVIEW 2.2 |
-| "edit" | `5-Claude-Draft3-MyStartDocument.rsip.md` | EDITOR NOTE 3 + DRAFT 3 |
+| (their starter) | `MyStartDocument` | HEADER + DRAFT 1 |
+| "review" | `1-Grok-Review-of-Draft1-MyStartDocument` | REVIEW 1.1 |
+| "edit" | `2-Claude-Draft2-MyStartDocument` | EDITOR NOTE 2 + DRAFT 2 |
+| "review" | `3-Grok-Review-of-Draft2-MyStartDocument` | REVIEW 2.1 |
+| "review" (a second opinion) | `4-GPT-Review-of-Draft2-MyStartDocument` | REVIEW 2.2 |
+| "edit" | `5-Claude-Draft3-MyStartDocument` | EDITOR NOTE 3 + DRAFT 3 |
+
+(If the starter is a `.rsip.md` file, every name above ends in `.rsip.md`.)
 
 Steps 3 and 4 are both reviews of the same draft. That is allowed.
 
@@ -91,7 +94,7 @@ Steps 3 and 4 are both reviews of the same draft. That is allowed.
 
 ## 3. Log structure and parsing
 
-Every block starts with a level-2 heading written exactly like this:
+Every block starts with a level-2 heading written exactly like this (in a Google Doc, type it as plain text beginning with `## `; don't use Heading styles):
 
 | Marker | Written by | Contents |
 |---|---|---|
@@ -279,7 +282,7 @@ Recommendation: <ship / extend / new direction>
 
 ## 9. Working log template
 
-Copy this block (not the whole README) into a new file saved as `<title>.rsip.md`:
+Copy this block (not the whole README) into a new file named `<title>` (a Google Doc is fine, or a plain file such as `<title>.rsip.md`):
 
 ```
 # <Title>
