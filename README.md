@@ -17,17 +17,18 @@ Instructions for AI agents that improve a piece of writing (song, story, essay, 
 ## 0. Quick reference
 
 - **One working log** per piece of work: `<title>.rsip.md`. Only add to the end of it. Never edit, delete or reorder anything already in it. Never make a copy or a "v2" file.
+- **Starting a new log:** copy the template in §9 into a new file. Don't copy or edit this README.
 - **Act only in the role the user names:** REVIEWER or EDITOR. If no role is named, ask.
 - **Reviewer:** score against fixed anchors, then compare with the previous draft. Diagnose problems; don't rewrite.
 - **Editor:** fix the highest-level problem first. You serve the work, not the Reviewer. Always write out the full piece.
 - **Default cap:** 5 drafts.
-- **Final result:** the *best* draft, which isn't necessarily the latest one.
+- **Final result:** the *best* draft (§4.6), which isn't necessarily the latest one.
 
 ---
 
 ## 1. Files and where they live
 
-1.1 **Protocol:** this file. Agents never modify it.
+1.1 **Protocol:** this file. Agents never modify it. This repo has no separate starter file; the log template is in §9.
 
 1.2 **Working log:** one `.md` file per piece of work. It starts with a `## HEADER` block (template in §9). Every draft, review, editor note and user note goes into it, in order.
 
@@ -56,19 +57,30 @@ Every block starts with a level-2 heading written exactly like this:
 
 | Marker | Written by | Contents |
 |---|---|---|
-| `## HEADER` | User | Title, content type, core intent, must-keeps, rubric, MAX_DRAFTS. Always read it first. |
+| `## HEADER` | User | Title, content type, core intent, must-keeps, off-limits, rubric, MAX_DRAFTS. Always read it first. |
 | `## DRAFT N` | User (N=1), Editor (N≥2) | The complete piece, from start to finish. |
 | `## EDITOR NOTE N` | Editor | Goes directly before `## DRAFT N` (N≥2). Records decisions and the best draft so far. |
 | `## REVIEW N.M` | Reviewer | Review of DRAFT N. M counts up from 1 (N.1, N.2, …). |
-| `## USER NOTE` | User | Direction from the user at any point. **Binding on the next agent.** Overrides reviews. Overrides the HEADER only if it says so. |
+| `## USER NOTE` | User | Direction from the user, allowed anywhere in the log. **Binding on every later agent** until a later USER NOTE contradicts it. |
+
+**Precedence** (highest first):
+
+1. A later USER NOTE.
+2. An earlier USER NOTE.
+3. The HEADER.
+4. EDITOR NOTE decisions.
+5. Reviews.
+
+A USER NOTE changes a HEADER field (`Rubric:`, `MAX_DRAFTS:`, `Must keep:`, `Off limits:`, …) only if it names that field. Silence is not permission: `Must keep:` and `Off limits:` stay binding unless a USER NOTE explicitly lifts them. Where a USER NOTE sits relative to a draft doesn't matter; it stays in force until a later one contradicts it. If two instructions still conflict, stop and ask.
 
 **Parsing algorithm:**
 
 1. Read the `HEADER`.
-2. **N** = the highest `DRAFT` number. The active draft is `DRAFT N`.
-3. **BEST** = the draft named on the `Best so far:` line of the latest EDITOR NOTE. If there is none, BEST = 1.
-4. **Pending reviews** = the `REVIEW N.*` blocks that come after `DRAFT N`.
-5. Read every EDITOR NOTE (they hold settled decisions), any USER NOTE after DRAFT N, the pending reviews, DRAFT N, and DRAFT BEST if it differs from N. Ignore the text of other old drafts.
+2. Read **every** `USER NOTE` in the log, wherever it sits, and apply the precedence rules above.
+3. **N** = the highest `DRAFT` number. The active draft is `DRAFT N`.
+4. **BEST** = the draft named on the `Best so far:` line of the latest EDITOR NOTE. If there is none, BEST = 1. Only the Editor changes BEST (§4.6); reviews written after the latest EDITOR NOTE don't move it.
+5. **Pending reviews** = the `REVIEW N.*` blocks that come after `DRAFT N`.
+6. Read every EDITOR NOTE (they hold settled decisions), the pending reviews, DRAFT N, and DRAFT BEST if it differs from N. Ignore the text of other old drafts.
 
 ---
 
@@ -91,12 +103,12 @@ Every block starts with a level-2 heading written exactly like this:
 
 **4.3 Inflation guards — MUST:**
 
-- Score each criterion **before** you decide anything overall. The overall score is the weighted mean. Show it, rounded to one decimal.
+- Score each criterion **before** you decide anything overall. A review's **overall score** is the mean of the criterion scores weighted by the rubric, on the 0–10 scale. Show it, rounded to one decimal.
 - **Core Intent is a gate, not a weight.** If the draft has drifted from the Core Intent or broken a Must-keep, log a CRITICAL finding and cap the overall score at 5.
 - Any criterion scored **8 or higher** MUST be justified with a quoted line or a concrete feature that earns it.
 - Score against the anchors, **not** against the last draft's number. Look at previous scores only after you've scored.
 - Fixing the flaws a reviewer listed doesn't by itself make a draft better. Score what's on the page.
-- A change of less than 0.5 overall is noise. Don't call it progress.
+- A change of less than 0.5 points on the 0–10 overall scale is noise. Don't call it progress.
 
 **4.4 Default rubrics** (weights sum to 100):
 
@@ -105,7 +117,14 @@ Every block starts with a level-2 heading written exactly like this:
 - **Essay / non-fiction:** Thesis clarity 20 · Argument & evidence 25 · Structure 20 · Prose 15 · Originality of insight 20
 - **Anything else:** the first reviewer proposes a rubric in REVIEW 1.1, and it stands unless a USER NOTE changes it.
 
-**4.5 Pairwise verdict (the main progress signal).** From DRAFT 2 onward, after scoring, compare DRAFT N directly with DRAFT N-1, and with BEST if that's a different draft. Give a verdict of **BETTER**, **SAME** or **WORSE**, and the single biggest reason. Judging one draft against another is more reliable than comparing absolute scores.
+**4.5 Pairwise verdict (the main progress signal).** From DRAFT 2 onward, after scoring, compare DRAFT N directly with DRAFT N-1, and with BEST if BEST is a different draft from N-1. Give a verdict of **BETTER**, **SAME** or **WORSE**, and the single biggest reason. Judging one draft against another is more reliable than comparing absolute scores.
+
+**4.6 Draft score and BEST.**
+
+- **Draft score** = the simple mean of the overall scores in all reviews of that draft (a draft with one review has that review's score).
+- **BEST** = the reviewed draft with the highest draft score. A tie goes to the earlier draft. A draft with no review can't be BEST.
+- **Only the Editor sets BEST,** on the `Best so far:` line, using every review written so far, pending ones included. Reviews added afterwards don't change BEST until the next EDITOR NOTE.
+- If the cap stops the loop with no later EDITOR NOTE, work out BEST the same way for the final report (§7).
 
 ---
 
@@ -134,7 +153,7 @@ Every block starts with a level-2 heading written exactly like this:
 ## REVIEW N.M
 Reviewer: <model name / session, if known>
 Verdict vs DRAFT N-1: BETTER | SAME | WORSE | n/a — <one-line reason>
-Verdict vs BEST (if different): BETTER | SAME | WORSE — <one-line reason>
+Verdict vs BEST (if different from N-1): BETTER | SAME | WORSE — <one-line reason>
 
 | Criterion | Weight | Score |
 |---|---|---|
@@ -167,7 +186,7 @@ Ship verdict: CONTINUE | READY — <why>
 
 1. **Triage.** Mark each finding Accept, Partial or Reject, with a reason. You're responsible for improving the work, not for satisfying the reviewer. TASTE findings are rejected by default unless you agree with them on their merits. When reviews conflict, you break the tie in favour of the Core Intent and the coherence of the piece.
 2. **Choose the level.** Decide whether the draft needs **concept**, **structure** or **line** work. Fix the highest level that's broken. Don't polish sentences when the structure or concept is weak.
-3. **Regression check.** If the latest verdict is WORSE, or the overall score fell 0.5 or more below BEST, choose one of these and record it:
+3. **Regression check.** If most pending reviews say WORSE against DRAFT N-1, or DRAFT N's draft score is 0.5 or more below BEST's, choose one of these and record it:
    - **(a) Continue from DRAFT N.** The new direction is worth pursuing; say why.
    - **(b) Rebuild from DRAFT BEST,** carrying over anything DRAFT N did better.
 4. **Creative latitude.** You may replace a central metaphor, restructure, change the point of view, or rewrite whole sections when the findings point to a fundamental weakness. The Core Intent and every Must-keep item MUST survive. Label any such change as a **Bold move** in the note so reviewers judge it deliberately.
@@ -175,7 +194,7 @@ Ship verdict: CONTINUE | READY — <why>
 6. **Voice.** Strengthen the author's own style, vocabulary and tone. Don't flatten it into generic AI phrasing.
 7. **Complete standalone draft.** Write out the whole piece. No diffs, no "same as above".
 8. **Don't grade your own draft.** Scoring belongs to reviewers.
-9. **Update "Best so far".** It's the reviewed draft with the highest average overall score. A new draft can't be BEST until it has been reviewed.
+9. **Update "Best so far"** by the rule in §4.6, and show that draft's score. DRAFT N+1 can't be BEST until it has been reviewed.
 
 **Output format:**
 
@@ -189,7 +208,7 @@ Partial: <finding → what was taken, what wasn't>
 Rejected: <finding → why>
 Tie-breaks: <how conflicting reviews were resolved, or "None">
 Bold move: <description, or "None">
-Best so far: DRAFT k (overall x.x)
+Best so far: DRAFT k (draft score x.x)
 
 ## DRAFT N+1
 <the full revised piece>
@@ -201,7 +220,7 @@ Best so far: DRAFT k (overall x.x)
 
 - **Cap:** `MAX_DRAFTS` in the HEADER (default 5). When DRAFT N = MAX_DRAFTS has been reviewed, stop. Report the score history and the best draft, and ask whether to extend. The user extends by saying so in the prompt or by adding a `## USER NOTE` with `MAX_DRAFTS: <new number>`.
 - **Early stop (recommended, never automatic):** if two consecutive reviews say READY, or two drafts in a row come back SAME or WORSE, recommend stopping or a new direction. The user decides.
-- **On stopping,** report:
+- **On stopping,** report (scores are draft scores, §4.6):
 
 ```
 Score history: D1 x.x → D2 x.x → ... 
@@ -220,7 +239,7 @@ Recommendation: <ship / extend / new direction>
 
 ## 9. Working log template
 
-Save as `<title>.rsip.md`:
+Copy this block (not the whole README) into a new file saved as `<title>.rsip.md`:
 
 ```
 # <Title>
