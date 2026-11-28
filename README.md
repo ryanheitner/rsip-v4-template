@@ -22,6 +22,7 @@ Instructions for AI agents that improve a piece of writing (song, story, essay, 
 - **One working log** per piece of work, named `<title>.rsip.md`. Only add to the end of it. Never edit, delete or reorder anything already in it. Never make a copy or a "v2" file (the one exception is Google Drive folder mode, below).
 - **Starting a new log:** copy the template in §9 into a new file. Don't copy or edit this README.
 - **Google Drive folder mode:** if the user names a Drive folder, every step (a review or an edit) is a new numbered file: a copy of the latest file plus your new block. Step numbers count 1, 2, 3, 4 … one per step. Several reviews in a row are allowed, so odd and even numbers do not mean review and edit. Never edit an earlier file. Details and a worked example in §1.3.
+- **Drive mode needs real write access:** you must be able to list the named folder and create a new numbered file inside it. Reading a file, or creating a Google Doc somewhere else, is not enough. If you can't, switch to Chat mode (one sentence saying why, then only the new block(s)). Never create a substitute file in another location (§1.3, §2).
 - **Reviewer:** score against fixed anchors, then compare with the previous draft. Diagnose problems; don't rewrite.
 - **Editor:** fix the highest-level problem first. You serve the work, not the Reviewer. Always write out the full piece.
 - **Default cap:** 5 drafts.
@@ -40,8 +41,8 @@ Instructions for AI agents that improve a piece of writing (song, story, essay, 
 | Mode | When | How to append |
 |---|---|---|
 | **File mode** | The agent can write to the file (a local folder, a GitHub repo, Claude with file access) | Append your block to the end of the file. If the file is in git, commit after each block with the block name as the message (e.g. `REVIEW 2.1`). |
-| **Chat mode** | The agent can only read (pasted text, a read-only link) | Output **only** the new block(s), ready for the user to paste at the end of the log. Add nothing before or after them. |
-| **Drive folder mode** | The user names a Google Drive folder (link or ID) and the agent can read and create files in it | Don't edit any file. Find the latest step file, read it, and create the next one (step + 1) in the same folder, as described below. |
+| **Chat mode** | The agent can only read (pasted text, a read-only link), or had to fall back here from File or Drive folder mode | Output **only** the new block(s), ready for the user to paste at the end of the log. Add nothing before or after them. The one exception is a fallback: then start with a single sentence saying why you couldn't write (see §2.3), followed by the block(s) and nothing else. |
+| **Drive folder mode** | The user names a Google Drive folder (link or ID) and the agent can list that folder and create new files in it | Don't edit any file. Find the latest step file, read it, and create the next one (step + 1) in the same folder, as described below. |
 
 **Drive folder mode in detail** (all MUST):
 
@@ -58,7 +59,9 @@ Instructions for AI agents that improve a piece of writing (song, story, essay, 
 - **Step number is not draft number.** `DRAFT N` and `REVIEW N.M` keep the numbering in §3. The step number only counts files.
 - **A USER NOTE typed in the prompt is not a step.** Copy it verbatim into the new file, ahead of your own block (§3). It doesn't get a step number of its own.
 - **Check before writing:** list the folder again just before you create the file. If a file with step number `<step>` or higher already exists, or the numbers have a gap or a duplicate, stop and tell the user. Never overwrite.
-- **If you can't create files in the folder,** switch to chat mode.
+- **Write-access limits:** Drive folder mode requires two abilities: listing the named folder, and creating a new numbered file inside it. Being able to read a file, or to create a standalone Google Doc somewhere else, does not count. If either ability is missing, you are not in Drive folder mode.
+- **Fallback to Chat mode:** if you can't create a new numbered file in the named folder, switch to Chat mode. Say in one sentence why you can't write to the folder (for example "I can read this folder but not create files in it"), then output only the new block(s) with nothing else before or after them.
+- **Never** edit or overwrite an earlier step file, and never create a substitute file in another folder, a new Google Doc, or anywhere else.
 
 **Worked example** (the person's requests on the left, the files created on the right):
 
@@ -79,7 +82,7 @@ Steps 3 and 4 are both reviews of the same draft. That is allowed.
 
 1. **Role:** confirm the user's request clearly says review (REVIEWER) or edit (EDITOR). If it doesn't, stop at once and ask: "Do you want a review or an edit?" Do nothing else until they answer.
 2. **Identity:** confirm that the log you're reading is the one the user meant (the `Title:` in the HEADER matches). In Drive folder mode, also confirm the folder is the one the user named and the file names carry the same title.
-3. **Write access:** in file mode, confirm you can append to *that exact file*. In Drive folder mode, confirm you can create a new file in the named folder. If you can't, switch to chat mode. Never create a substitute file elsewhere.
+3. **Write access:** in file mode, confirm you can append to *that exact file*. In Drive folder mode, confirm you can list the named folder **and** create a new numbered file inside it (reading a file, or creating a Google Doc elsewhere, is not enough). If you can't, switch to Chat mode: state in one sentence why you can't write to the folder, then output only the new block(s) with nothing else before or after them (§1.3). Never edit an earlier step file, and never create a substitute file in another location.
 4. **Locate the latest step file** (Drive folder mode only): find the highest step number (or the starter file if there are none) and read it (§1.3). Check that the step numbers run 1, 2, 3, … with no gaps or duplicates; if not, stop and tell the user.
 5. **Parse** the log (§3).
 6. **Cap check** (§7). If the cap is reached, stop and report.
